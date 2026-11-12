@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turkey Token Burn 🦃 — Frontier Model Costs, Thanksgiving Edition</title>
+<meta name="description" content="A Thanksgiving-themed interactive dashboard of frontier AI model token prices and capability. Built by Kamil Kolacek with Claude.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cranberry:#9B2335; --pumpkin:#D9692A; --gold:#E3A63A; --acorn:#5C3A21;
+    --sage:#8A9A5B; --cream:#F6EBD9; --ink:#3B2414; --paper:#FFF8EE;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);}
+  #leaves{position:fixed;inset:0;pointer-events:none;z-index:50}
+  header{text-align:center;padding:28px 16px 8px}
+  h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(2rem,5vw,3.4rem);margin:0;color:var(--cranberry);letter-spacing:-.5px}
+  h1 span{color:var(--pumpkin)}
+  .sub{margin:6px auto 0;max-width:680px;color:var(--acorn);font-size:1.02rem}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  button,.pill{font:inherit;border:2px solid var(--acorn);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+  button:hover{background:var(--gold)}
+  button[aria-pressed="true"]{background:var(--pumpkin);color:#fff;border-color:var(--pumpkin)}
+  .scene{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(92,58,33,.25);border:3px solid var(--acorn);background:#f7c58a}
+  svg#field{display:block;width:100%;height:auto}
+  .turkey{cursor:pointer;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+  .turkey:focus{outline:none}
+  .turkey:focus .body,.turkey:hover .body{stroke:#fff;stroke-width:3}
+  .wing{transform-box:fill-box;transform-origin:20% 30%;animation:flap .5s ease-in-out infinite alternate}
+  .grounded .wing{animation:flap 1.6s ease-in-out infinite alternate}
+  .bob{animation:bob 2.4s ease-in-out infinite}
+  @keyframes flap{from{transform:rotate(-8deg)}to{transform:rotate(28deg)}}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .label{font:700 13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:4px;text-anchor:middle;pointer-events:none}
+  .axis{font:600 11px Inter;fill:rgba(59,36,20,.65)}
+  .tip{position:absolute;pointer-events:none;background:var(--paper);border:2px solid var(--acorn);border-radius:14px;padding:12px 14px;min-width:220px;box-shadow:0 8px 20px rgba(0,0,0,.18);font-size:.88rem;opacity:0;transition:opacity .15s;z-index:5}
+  .tip h3{margin:0 0 6px;font-family:Fraunces,serif;font-size:1.1rem;color:var(--cranberry)}
+  .tip table{width:100%;border-collapse:collapse}
+  .tip td{padding:2px 0}.tip td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .tip .note{margin-top:6px;color:var(--pumpkin);font-size:.78rem}
+  .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px;font-size:.9rem;font-weight:600}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid var(--acorn)}
+  .key{text-align:center;color:var(--acorn);font-size:.86rem;margin:2px 0 26px}
+  .card{background:var(--paper);border:3px solid var(--acorn);border-radius:22px;padding:22px;margin:0 0 26px;box-shadow:0 6px 18px rgba(92,58,33,.15)}
+  .card h2{font-family:Fraunces,serif;margin:0 0 4px;color:var(--cranberry)}
+  .card p{margin:0 0 14px;color:var(--acorn)}
+  .inputs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .inputs label{font-weight:600;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
+  .inputs input{font:inherit;padding:8px 10px;border:2px solid var(--acorn);border-radius:10px;width:170px;background:#fff}
+  .presets{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .presets button{padding:6px 11px;font-size:.85rem}
+  .bars{display:grid;gap:7px}
+  .bar{display:grid;grid-template-columns:150px 1fr 110px;align-items:center;gap:10px;font-size:.9rem}
+  .bar .track{background:#efe1c9;border-radius:999px;height:22px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:999px;transition:width .6s ease}
+  .bar .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .cheap{font-size:.75rem;background:var(--sage);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px}
+  footer{text-align:center;padding:10px 16px 40px;font-size:.85rem;color:var(--acorn)}
+  footer a{color:var(--cranberry)}
+  .method{font-size:.82rem;color:var(--acorn);max-width:900px;margin:0 auto 18px;line-height:1.5}
+  @media (max-width:640px){.bar{grid-template-columns:105px 1fr 80px;font-size:.8rem}.label{font-size:11px}}
+  @media (prefers-reduced-motion:reduce){.wing,.bob{animation:none}.turkey{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="leaves" aria-hidden="true"></canvas>
+<header>
+  <h1>Turkey <span>Token</span> Burn 🦃</h1>
+  <p class="sub">Every turkey is a frontier model. <b>Bigger bird = pricier tokens.</b> <b>Higher flight = smarter model.</b> Hover or tap a bird for its nutrition label.</p>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <button id="music" aria-pressed="false">🎵 Harvest tunes: off</button>
+    <button id="leafBtn" aria-pressed="true">🍂 Leaves: on</button>
+    <button id="shuffle">🪶 Shoo the flock</button>
+  </div>
+
+  <div class="scene" id="scene">
+    <svg id="field" viewBox="0 0 1100 560" role="img" aria-label="Field of turkeys: size shows price, height shows capability"></svg>
+    <div class="tip" id="tip" role="tooltip"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+  <p class="key">Size = blended $ per 1M tokens (3:1 input:output) · Height = Artificial Analysis Intelligence Index</p>
+
+  <section class="card" aria-labelledby="carveH">
+    <h2 id="carveH">🔪 Carve the Bill</h2>
+    <p>How much would your monthly token feast cost on each model?</p>
+    <div class="inputs">
+      <label>Input tokens / month (millions)<input id="inTok" type="number" min="0" step="1" value="30"></label>
+      <label>Output tokens / month (millions)<input id="outTok" type="number" min="0" step="1" value="10"></label>
+      <div class="presets">
+        <button data-i="2" data-o="0.5">🥧 Side dish</button>
+        <button data-i="30" data-o="10">🦃 Family feast</button>
+        <button data-i="500" data-o="150">🏈 Whole stadium</button>
+      </div>
+    </div>
+    <div class="bars" id="bars"></div>
+  </section>
+
+  <p class="method"><b>Method.</b> Prices are list API rates in USD per 1M tokens, standard tier, short-context, as published on each lab's pricing page (as of <span id="asof"></span>). Blended price = (3 × input + output) ÷ 4. Gemini 4 rates are introductory and are scheduled to double. Capability is the Artificial Analysis Intelligence Index for each model's highest-effort variant. Caching, batch and long-context rates are excluded. Numbers change often — check the source links in the cards before you budget.</p>
+</div>
+
+<footer>
+  Built by <b>Kamil Kolacek</b> · Built with Claude · Happy Thanksgiving 🍁<br>
+  Data: <a href="https://artificialanalysis.ai/leaderboards/models" target="_blank" rel="noopener">Artificial Analysis</a> and lab pricing pages · <a href="https://github.com/kamilkolacek/turkey-token-burn" target="_blank" rel="noopener">Source on GitHub</a>
+</footer>
+
+<script>
+const FALLBACK = {"as_of":"2026-11-12","models":[
+ {"name":"Claude Opus 5.5","lab":"Anthropic","input":4,"output":20,"score":59,"context":"1M","note":"","source":"https://platform.claude.com/docs/en/about-claude/pricing"},
+ {"name":"Claude Sonnet 5.5","lab":"Anthropic","input":2,"output":10,"score":55,"context":"1M","note":"","source":"https://platform.claude.com/docs/en/about-claude/pricing"},
+ {"name":"Claude Haiku 5.5","lab":"Anthropic","input":0.1,"output":0.5,"score":36,"context":"1M","note":"Prompts ≤100K tokens; $0.50/$2.50 above","source":"https://platform.claude.com/docs/en/about-claude/pricing"},
+ {"name":"GPT-6 Astra","lab":"OpenAI","input":10,"output":50,"score":57,"context":"1M","note":"Short context (≤272K)","source":"https://developers.openai.com/api/docs/pricing"},
+ {"name":"GPT-6.1 Sol","lab":"OpenAI","input":2,"output":10,"score":55,"context":"1M","note":"Short context","source":"https://developers.openai.com/api/docs/pricing"},
+ {"name":"Gemini 4 Carbon","lab":"Google","input":2,"output":10,"score":60,"context":"1M","note":"Introductory price; rises to $4/$20","source":"https://ai.google.dev/gemini-api/docs/pricing"},
+ {"name":"Gemini 4 Argon","lab":"Google","input":2,"output":10,"score":50,"context":"1M","note":"Intro price through Nov 30; $4/$20 from Dec 1","source":"https://ai.google.dev/gemini-api/docs/pricing"},
+ {"name":"Grok 4.7","lab":"xAI","input":2,"output":6,"score":35,"context":"500K","note":"Prompts <200K tokens","source":"https://docs.x.ai/docs/models"}]};
+
+const LAB = {Anthropic:"#D9692A",OpenAI:"#3F7D6E",Google:"#9B2335",xAI:"#4A4A5A"};
+const W=1100,H=560,GROUND=470,SKY_TOP=70;
+const svg=document.getElementById('field'), tip=document.getElementById('tip'), scene=document.getElementById('scene');
+const NS='http://www.w3.org/2000/svg';
+const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const blend=m=>(3*m.input+m.output)/4;
+const money=v=>v>=1000?'$'+Math.round(v).toLocaleString():v>=10?'$'+v.toFixed(0):'$'+v.toFixed(2);
+
+function drawBackdrop(){
+  const d=el('defs',{},svg);
+  const g=el('linearGradient',{id:'sky',x1:0,y1:0,x2:0,y2:1},d);
+  el('stop',{offset:'0','stop-color':'#F4A259'},g);el('stop',{offset:'.6','stop-color':'#F9D29D'},g);el('stop',{offset:'1','stop-color':'#FCE8C8'},g);
+  el('rect',{width:W,height:H,fill:'url(#sky)'},svg);
+  el('circle',{cx:930,cy:120,r:58,fill:'#FBE3A1',opacity:.9},svg);
+  // clouds
+  [[160,90],[520,60],[760,150]].forEach(([x,y])=>{const c=el('g',{opacity:.75},svg);[[0,0,30],[28,-10,26],[56,0,30],[28,8,28]].forEach(([dx,dy,r])=>el('circle',{cx:x+dx,cy:y+dy,r,fill:'#fff7ea'},c))});
+  // grid lines for capability
+  for(let s=30;s<=60;s+=10){const y=yFor(s);el('line',{x1:40,x2:W-20,y1:y,y2:y,stroke:'rgba(92,58,33,.18)','stroke-dasharray':'4 6'},svg);const t=el('text',{x:44,y:y-5,class:'axis'},svg);t.textContent='IQ '+s;}
+  // hills
+  el('path',{d:`M0 ${GROUND-30} Q 200 ${GROUND-110} 420 ${GROUND-40} T 820 ${GROUND-60} T 1100 ${GROUND-50} V ${H} H0Z`,fill:'#C98B3E'},svg);
+  el('path',{d:`M0 ${GROUND} Q 300 ${GROUND-40} 600 ${GROUND-8} T 1100 ${GROUND-10} V ${H} H0Z`,fill:'#A67C3D'},svg);
+  // barn
+  const b=el('g',{transform:`translate(960 ${GROUND-112})`},svg);
+  el('rect',{x:0,y:40,width:110,height:80,fill:'#9B2335',stroke:'#5C3A21','stroke-width':3},b);
+  el('path',{d:'M-8 44 L55 0 L118 44Z',fill:'#7A1B2A',stroke:'#5C3A21','stroke-width':3},b);
+  el('rect',{x:38,y:72,width:34,height:48,fill:'#F6EBD9',stroke:'#5C3A21','stroke-width':3},b);
+  el('path',{d:'M38 72 L72 120 M72 72 L38 120',stroke:'#5C3A21','stroke-width':3},b);
+  // hay + pumpkins
+  [[90,GROUND+38],[330,GROUND+52],[700,GROUND+44],[880,GROUND+60]].forEach(([x,y],i)=>{
+    const p=el('g',{transform:`translate(${x} ${y})`},svg);
+    el('ellipse',{rx:20-i%2*4,ry:15-i%2*3,fill:'#D9692A',stroke:'#8a3f12','stroke-width':2},p);
+    el('path',{d:'M0 -14 q2 -8 7 -9',stroke:'#5C7A2E','stroke-width':3,fill:'none'},p);
+  });
+  const ax=el('text',{x:W/2,y:H-14,class:'axis','text-anchor':'middle'},svg);ax.textContent='▲ higher flight = higher Intelligence Index · bigger bird = more $ per token';
+}
+function yFor(score){return GROUND-20-((Math.max(30,Math.min(62,score))-30)/32)*(GROUND-20-SKY_TOP)}
+
+function turkeyShape(g,color,s){
+  const t=el('g',{transform:`scale(${s})`},g);
+  // tail fan
+  ['#9B2335','#D9692A','#E3A63A','#D9692A','#9B2335'].forEach((c,i)=>{const a=-70+i*35;el('ellipse',{cx:0,cy:-34,rx:13,ry:34,fill:c,stroke:'#5C3A21','stroke-width':2,transform:`rotate(${a} 0 0)`},t)});
+  el('ellipse',{class:'body',cx:0,cy:0,rx:30,ry:26,fill:color,stroke:'#5C3A21','stroke-width':2.5},t);
+  el('ellipse',{class:'wing',cx:-6,cy:2,rx:17,ry:12,fill:'#5C3A21',opacity:.55},t);
+  el('circle',{cx:22,cy:-24,r:13,fill:'#B07A4F',stroke:'#5C3A21','stroke-width':2.5},t);
+  el('circle',{cx:26,cy:-27,r:2.6,fill:'#2b1a0e'},t);
+  el('path',{d:'M34 -24 l9 3 l-9 3z',fill:'#E3A63A',stroke:'#5C3A21','stroke-width':1.5},t);
+  el('path',{d:'M33 -18 q5 10 -1 14',stroke:'#C7283C','stroke-width':5,fill:'none','stroke-linecap':'round'},t);
+  el('path',{d:'M-8 24 v14 m0 0 l-5 4 m5 -4 l5 4 M8 24 v14 m0 0 l-5 4 m5 -4 l5 4',stroke:'#E3A63A','stroke-width':3,fill:'none','stroke-linecap':'round'},t);
+}
+
+let models=[],nodes=[],first=true;
+function buildFlock(){
+  const maxB=Math.max(...models.map(blend));
+  const n=models.length, slot=(W-200)/(n);
+  const order=first?[...models].sort((a,b)=>a.score-b.score).map((m,i,a)=>a[i%2?a.length-1-(i>>1):(i>>1)]):[...models].sort(()=>Math.random()-.5);first=false;
+  order.forEach((m,i)=>{
+    const s=.55+1.05*Math.sqrt(blend(m)/maxB);
+    const x=110+slot*i+slot/2, y=yFor(m.score);
+    const outer=el('g',{class:'turkey'+(m.score<42?' grounded':''),tabindex:0,role:'button','aria-label':`${m.name}: ${money(blend(m))} blended per 1M tokens, Intelligence Index ${m.score}`},svg);
+    outer.style.transform=`translate(${x}px,${GROUND+20}px)`;
+    const bob=el('g',{class:'bob'},outer);bob.style.animationDelay=(-i*.37)+'s';
+    turkeyShape(bob,LAB[m.lab]||'#888',s);
+    const lb=el('text',{class:'label',y:48*s+18},outer);lb.textContent=m.name.replace('Claude ','');
+    requestAnimationFrame(()=>setTimeout(()=>{outer.style.transform=`translate(${x}px,${y}px)`},120+i*90));
+    const show=e=>showTip(m,outer);
+    outer.addEventListener('mouseenter',show);outer.addEventListener('focus',show);outer.addEventListener('click',show);
+    outer.addEventListener('mouseleave',hideTip);outer.addEventListener('blur',hideTip);
+    nodes.push(outer);
+  });
+}
+function showTip(m,node){
+  tip.innerHTML=`<h3>${m.name}</h3><table>
+   <tr><td>Lab</td><td>${m.lab}</td></tr>
+   <tr><td>Input / 1M</td><td>$${m.input.toFixed(2)}</td></tr>
+   <tr><td>Output / 1M</td><td>$${m.output.toFixed(2)}</td></tr>
+   <tr><td>Blended (3:1)</td><td>$${blend(m).toFixed(2)}</td></tr>
+   <tr><td>Intelligence Index</td><td>${m.score}</td></tr>
+   <tr><td>Context</td><td>${m.context}</td></tr>
+   <tr><td>IQ per $</td><td>${(m.score/blend(m)).toFixed(1)}</td></tr></table>
+   ${m.note?`<div class="note">⚠ ${m.note}</div>`:''}`;
+  const r=node.getBoundingClientRect(), sr=scene.getBoundingClientRect();
+  let left=r.left-sr.left+r.width/2-120, top=r.top-sr.top-10-180;
+  if(top<6) top=r.bottom-sr.top+8;
+  tip.style.left=Math.max(6,Math.min(sr.width-250,left))+'px'; tip.style.top=top+'px'; tip.style.opacity=1;
+}
+function hideTip(){tip.style.opacity=0}
+
+function legend(){
+  const labs=[...new Set(models.map(m=>m.lab))];
+  document.getElementById('legend').innerHTML=labs.map(l=>`<span><i style="background:${LAB[l]}"></i>${l}</span>`).join('');
+}
+
+// Carve the Bill
+const inTok=document.getElementById('inTok'), outTok=document.getElementById('outTok');
+function bars(){
+  const i=+inTok.value||0,o=+outTok.value||0;
+  const rows=models.map(m=>({m,c:i*m.input+o*m.output})).sort((a,b)=>a.c-b.c);
+  const max=Math.max(...rows.map(r=>r.c),1);
+  document.getElementById('bars').innerHTML=rows.map((r,k)=>`<div class="bar"><span>${r.m.name.replace('Claude ','')}${k===0?'<span class="cheap">cheapest</span>':''}</span>
+    <div class="track"><div class="fill" style="width:${Math.max(1.5,r.c/max*100)}%;background:${LAB[r.m.lab]}"></div></div>
+    <span class="amt">${money(r.c)}/mo</span></div>`).join('');
+}
+inTok.oninput=outTok.oninput=bars;
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{inTok.value=b.dataset.i;outTok.value=b.dataset.o;bars()});
+document.getElementById('shuffle').onclick=()=>{nodes.forEach(n=>n.remove());nodes=[];hideTip();buildFlock();};
+
+// Falling leaves
+const cv=document.getElementById('leaves'),cx=cv.getContext('2d');let leaves=[],leafOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,wind=0;
+const LC=['#D9692A','#9B2335','#E3A63A','#B5542A','#8A9A5B'];
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+size();addEventListener('resize',size);
+addEventListener('mousemove',e=>{wind=(e.clientX/innerWidth-.5)*1.6});
+for(let k=0;k<26;k++)leaves.push(newLeaf(true));
+function newLeaf(any){return{x:Math.random()*innerWidth,y:any?Math.random()*innerHeight:-20,s:6+Math.random()*9,vy:.5+Math.random()*1.1,r:Math.random()*6,vr:(Math.random()-.5)*.05,ph:Math.random()*6,c:LC[(Math.random()*LC.length)|0]}}
+function drawLeaf(l){cx.save();cx.translate(l.x,l.y);cx.rotate(l.r);cx.fillStyle=l.c;cx.globalAlpha=.85;cx.beginPath();cx.moveTo(0,-l.s);cx.quadraticCurveTo(l.s,0,0,l.s);cx.quadraticCurveTo(-l.s,0,0,-l.s);cx.fill();cx.strokeStyle='rgba(92,58,33,.5)';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,-l.s);cx.lineTo(0,l.s+3);cx.stroke();cx.restore()}
+(function tick(){cx.clearRect(0,0,innerWidth,innerHeight);if(leafOn){leaves.forEach((l,i)=>{l.ph+=.02;l.y+=l.vy;l.x+=Math.sin(l.ph)*.6+wind;l.r+=l.vr;if(l.y>innerHeight+20||l.x<-30||l.x>innerWidth+30)leaves[i]=newLeaf(false);drawLeaf(l)})}requestAnimationFrame(tick)})();
+const leafBtn=document.getElementById('leafBtn');leafBtn.setAttribute('aria-pressed',leafOn);leafBtn.textContent='🍂 Leaves: '+(leafOn?'on':'off');
+leafBtn.onclick=()=>{leafOn=!leafOn;leafBtn.setAttribute('aria-pressed',leafOn);leafBtn.textContent='🍂 Leaves: '+(leafOn?'on':'off')};
+
+// Original harvest jig (Web Audio, generated in-browser — no audio files)
+let actx,playing=false,timer,step=0;
+const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,C3:130.81,F3:174.61,G3:196};
+const MEL=['C5','G4','E4','G4','A4','G4','E4','D4','F4','A4','C5','A4','G4','E4','D4','G4','C5','G4','E4','G4','A4','C5','D5','E5','D5','C5','A4','F4','G4','D4','E4','C4'];
+const BASS=['C3','C3','F3','F3','C3','C3','G3','G3'];
+function pluck(f,t,dur,type,vol){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.02)}
+function schedule(){const t=actx.currentTime+.05;pluck(N[MEL[step%MEL.length]],t,.22,'triangle',.12);if(step%4===0)pluck(N[BASS[(step/4|0)%BASS.length]],t,.4,'sine',.18);if(step%2===1)pluck(N[MEL[(step+2)%MEL.length]]*2,t,.06,'square',.015);step++}
+const mb=document.getElementById('music');
+mb.onclick=()=>{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();playing=!playing;mb.setAttribute('aria-pressed',playing);mb.textContent='🎵 Harvest tunes: '+(playing?'on':'off');if(playing){actx.resume();timer=setInterval(schedule,190)}else clearInterval(timer)};
+
+// Boot
+drawBackdrop();
+(async()=>{let d=FALLBACK;try{const r=await fetch('models.json',{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}models=d.models;document.getElementById('asof').textContent=d.as_of;legend();buildFlock();bars();})();
+</script>
+</body>
+</html>
