@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turkey Token Burn — Hero Turkey Style Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6EBD9;font-family:Inter,sans-serif;color:#3B2414}
+h1{font-family:Fraunces,serif;color:#9B2335;text-align:center;margin:28px 0 4px;font-size:2.2rem}
+p.s{text-align:center;color:#5C3A21;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:110px repeat(4,1fr);gap:14px;max-width:1240px;margin:0 auto;padding:0 18px 40px;align-items:center}
+.h{font-weight:700;text-align:center;color:#5C3A21}.h small{display:block;font-weight:500;font-size:.78rem;opacity:.8}
+.r{font-family:Fraunces,serif;font-weight:600;color:#9B2335;text-align:right}
+.r small{display:block;font:500 .75rem Inter;color:#5C3A21}
+.cell{border-radius:18px;overflow:hidden;box-shadow:0 6px 18px rgba(92,58,33,.18)}
+.cell svg{display:block;width:100%;height:auto}
+</style></head><body>
+<h1>Hero Turkey — Style Preview</h1>
+<p class="s">Direction A: flat editorial · 4 lab variants × 3 capability poses</p>
+<div class="grid" id="g"></div>
+<script src="turkey.js"></script>
+<script>
+document.head.insertAdjacentHTML('beforeend','<style>'+TURKEY_CSS+'</style>');
+const labs=[['Anthropic','pilgrim hat'],['OpenAI','aviator goggles + scarf'],['Google','four-tone tail + beanie'],['xAI','sleek plumage + shades']];
+const poses=[['glide','Top tier','flies highest, full wingbeat'],['flap','Mid tier','flaps to stay up'],['ground','Low tier','struts & pecks']];
+const g=document.getElementById('g');let u=0;
+g.innerHTML='<div></div>'+labs.map(([l,a])=>`<div class="h">${l}<small>${a}</small></div>`).join('');
+poses.forEach(([pz,t,d])=>{
+  g.insertAdjacentHTML('beforeend',`<div class="r">${t}<small>${d}</small></div>`);
+  labs.forEach(([l])=>{
+    const ground=pz==='ground';
+    g.insertAdjacentHTML('beforeend',`<div class="cell"><svg viewBox="-120 -130 240 210">
+      <defs>${GRAIN_FILTER}<linearGradient id="sk${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F2A65E"/><stop offset=".7" stop-color="#F9D7A6"/><stop offset="1" stop-color="#FBE6C6"/></linearGradient></defs>
+      <rect x="-120" y="-130" width="240" height="210" fill="url(#sk${u})"/>
+      <circle cx="78" cy="-92" r="22" fill="#FCE7AE" opacity=".85"/>
+      <path d="M-120 52 Q-40 36 30 48 T120 44 V80 H-120Z" fill="#C98B3E" opacity=".7"/>
+      <path d="M-120 62 Q0 52 120 60 V80 H-120Z" fill="#A9733A"/>
+      <ellipse cx="0" cy="${ground?60:64}" rx="${ground?34:20}" ry="${ground?5:3}" fill="rgba(60,30,10,${ground?.28:.15})"/>
+      <g transform="translate(0 ${ground?6:-14})">${turkeySVG(l,pz,u++)}</g>
+    </svg></div>`);
+  });
+});
+</script></body></html>
