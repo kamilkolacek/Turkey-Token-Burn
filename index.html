@@ -41,13 +41,24 @@
   .axis{font:600 11px Inter;fill:rgba(59,36,20,.55)}
   .stalk{transform-box:fill-box;transform-origin:50% 100%;animation:rustle 4s ease-in-out infinite}
   @keyframes rustle{50%{transform:rotate(2.5deg)}}
-  .tip{position:absolute;pointer-events:none;background:#FFFBF3;border-radius:6px;padding:14px 16px 12px;min-width:236px;box-shadow:0 12px 28px rgba(60,30,10,.28);font-size:.86rem;opacity:0;transform:translateY(6px) rotate(-1deg);transition:opacity .15s,transform .2s;z-index:5;outline:2px dashed rgba(155,35,53,.45);outline-offset:-7px;background-image:repeating-linear-gradient(#FFFBF3 0 21px,#F1E4CF 21px 22px)}
-  .tip.on{opacity:1;transform:translateY(0) rotate(-1deg)}
-  .tip .lab{font:700 .7rem Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--pumpkin)}
-  .tip h3{margin:0 0 6px;border-bottom:2px solid var(--cranberry);padding-bottom:4px;font-family:Fraunces,serif;font-size:1.1rem;color:var(--cranberry)}
-  .tip table{width:100%;border-collapse:collapse}
-  .tip td{padding:2px 0}.tip td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-  .tip .note{margin-top:6px;color:var(--pumpkin);font-size:.78rem}
+  .tip{position:absolute;pointer-events:none;width:272px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -8px rgba(60,30,10,.45),0 2px 6px rgba(60,30,10,.15);font-size:.84rem;opacity:0;transform:translateY(8px) scale(.97);transition:opacity .18s,transform .22s cubic-bezier(.3,1.4,.5,1);z-index:5}
+  .tip.on{opacity:1;transform:none}
+  .tip .hd{padding:14px 16px 12px;color:#fff;position:relative}
+  .tip .hd .lab{font:700 .66rem Inter;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+  .tip .hd h3{margin:2px 0 0;font:800 1.25rem Fraunces,serif;letter-spacing:-.2px}
+  .tip .hd .tier{position:absolute;top:14px;right:14px;font:700 .66rem Inter;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:999px;letter-spacing:.04em}
+  .tip .hero{display:flex;align-items:baseline;gap:6px;padding:14px 16px 4px}
+  .tip .hero b{font:800 2rem Inter;letter-spacing:-1px;color:var(--ink)}
+  .tip .hero span{color:#8a7461;font-weight:500}
+  .tip .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px 12px}
+  .tip .grid div{background:#FAF4EA;border-radius:10px;padding:8px 10px}
+  .tip .grid small{display:block;color:#8a7461;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .tip .grid strong{font-size:1rem;font-variant-numeric:tabular-nums}
+  .tip .iq{padding:0 16px 14px}
+  .tip .iq .row{display:flex;justify-content:space-between;font-size:.72rem;font-weight:600;color:#8a7461;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+  .tip .iq .row b{color:var(--ink);font-size:.85rem;letter-spacing:0}
+  .tip .iq .tr{height:8px;border-radius:99px;background:#F1E6D6;overflow:hidden}.tip .iq .fl{height:100%;border-radius:99px}
+  .tip .note{margin:0 16px 14px;padding:7px 10px;border-radius:8px;background:#FFF1E6;color:#A9441A;font-size:.74rem;font-weight:600}
   .legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:12px 0 4px;font-size:.9rem;font-weight:600}
   .legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
   .legend em{font-style:normal;font-weight:500;opacity:.7;margin-left:4px}
@@ -84,7 +95,7 @@
 <canvas id="leaves" aria-hidden="true"></canvas>
 <header>
   <h1>Turkey <span>Token</span> Burn 🦃</h1>
-  <p class="sub">Every turkey is a frontier model. <b>Bigger bird = pricier tokens.</b> <b>Higher flight = smarter model.</b> Hover or tap a bird for its recipe card.</p>
+  <p class="sub">Every turkey is a frontier model. <b>Bigger bird = pricier tokens.</b> <b>Higher flight = smarter model.</b> Hover or tap a bird for its stats card.</p>
 </header>
 
 <div class="wrap">
@@ -230,18 +241,17 @@ function buildFlock(){
   });
 }
 function showTip(m,node){
-  tip.innerHTML=`<div class="lab">${m.lab} · recipe card</div><h3>${m.name}</h3><table>
-   <tr><td>Input / 1M</td><td>$${m.input.toFixed(2)}</td></tr>
-   <tr><td>Output / 1M</td><td>$${m.output.toFixed(2)}</td></tr>
-   <tr><td>Blended (3:1)</td><td>$${blend(m).toFixed(2)}</td></tr>
-   <tr><td>Intelligence Index</td><td>${m.score}</td></tr>
-   <tr><td>Context window</td><td>${m.context}</td></tr>
-   <tr><td>IQ per $</td><td>${(m.score/blend(m)).toFixed(1)}</td></tr></table>
+  const c=LAB[m.lab]||'#888', pose=poseFor(m.score), tier={glide:'TOP TIER',flap:'MID TIER',ground:'GROUNDED'}[pose];
+  tip.innerHTML=`<div class="hd" style="background:linear-gradient(135deg,${c},${c}dd)"><div class="lab">${m.lab}</div><h3>${m.name}</h3><span class="tier">${tier}</span></div>
+   <div class="hero"><b>$${blend(m).toFixed(2)}</b><span>blended / 1M tokens</span></div>
+   <div class="grid"><div><small>Input</small><strong>$${m.input.toFixed(2)}</strong></div><div><small>Output</small><strong>$${m.output.toFixed(2)}</strong></div>
+   <div><small>Context</small><strong>${m.context}</strong></div><div><small>IQ per $</small><strong>${(m.score/blend(m)).toFixed(1)}</strong></div></div>
+   <div class="iq"><div class="row">Intelligence Index<b>${m.score}</b></div><div class="tr"><div class="fl" style="width:${m.score/70*100}%;background:${c}"></div></div></div>
    ${m.note?`<div class="note">⚠ ${m.note}</div>`:''}`;
   const r=node.getBoundingClientRect(), sr=scene.getBoundingClientRect();
-  let left=r.left-sr.left+r.width/2-125, top=r.top-sr.top-200;
+  let left=r.left-sr.left+r.width/2-136, top=r.top-sr.top-290;
   if(top<6) top=r.bottom-sr.top+8;
-  tip.style.left=Math.max(6,Math.min(sr.width-260,left))+'px'; tip.style.top=Math.min(top,sr.height-215)+'px'; tip.classList.add('on');
+  tip.style.left=Math.max(8,Math.min(sr.width-280,left))+'px'; tip.style.top=Math.max(8,Math.min(top,sr.height-tip.offsetHeight-8))+'px'; tip.classList.add('on');
 }
 function hideTip(){tip.classList.remove('on')}
 
