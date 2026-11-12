@@ -19,13 +19,13 @@
   h1{font-family:Fraunces,serif;font-weight:800;font-size:clamp(2rem,5vw,3.4rem);margin:0;color:var(--cranberry);letter-spacing:-.5px}
   h1 span{color:var(--pumpkin)}
   .sub{margin:6px auto 0;max-width:680px;color:var(--acorn);font-size:1.02rem}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  .wrap{max-width:1480px;margin:0 auto;padding:0 16px}
   .controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
   button,.pill{font:inherit;border:2px solid var(--acorn);background:var(--paper);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font-weight:600}
   button:hover{background:var(--gold)}
   button[aria-pressed="true"]{background:var(--pumpkin);color:#fff;border-color:var(--pumpkin)}
   .scene{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 10px 30px rgba(92,58,33,.25);border:3px solid var(--acorn);background:#f7c58a}
-  svg#field{display:block;width:100%;height:auto}
+  svg#field{display:block;width:100%;height:auto;max-height:calc(100vh - 230px);min-height:420px}
   .turkey{cursor:pointer;transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
   .turkey:focus{outline:none}
   .turkey:focus .body,.turkey:hover .body{stroke:#fff;stroke-width:3}
@@ -45,7 +45,14 @@
   .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:2px solid var(--acorn)}
   .key{text-align:center;color:var(--acorn);font-size:.86rem;margin:2px 0 26px}
   .card{background:var(--paper);border:3px solid var(--acorn);border-radius:22px;padding:22px;margin:0 0 26px;box-shadow:0 6px 18px rgba(92,58,33,.15)}
-  .card h2{font-family:Fraunces,serif;margin:0 0 4px;color:var(--cranberry)}
+  .card{padding:0}
+  .card summary{list-style:none;cursor:pointer;padding:16px 22px;display:flex;align-items:center;gap:12px}
+  .card summary::-webkit-details-marker{display:none}
+  .card summary::after{content:"▾";margin-left:auto;font-size:1.3rem;color:var(--acorn);transition:transform .2s}
+  .card[open] summary::after{transform:rotate(180deg)}
+  .card summary .hint{color:var(--acorn);font-size:.9rem}
+  .card .inner{padding:0 22px 22px}
+  .card h2{font-family:Fraunces,serif;margin:0;color:var(--cranberry)}
   .card p{margin:0 0 14px;color:var(--acorn)}
   .inputs{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
   .inputs label{font-weight:600;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
@@ -87,9 +94,9 @@
   <div class="legend" id="legend"></div>
   <p class="key">Size = blended $ per 1M tokens (3:1 input:output) · Height = Artificial Analysis Intelligence Index</p>
 
-  <section class="card" aria-labelledby="carveH">
-    <h2 id="carveH">🔪 Carve the Bill</h2>
-    <p>How much would your monthly token feast cost on each model?</p>
+  <details class="card" id="carve">
+    <summary><h2 id="carveH">🔪 Carve the Bill</h2><span class="hint">What would your monthly token feast cost? Click to open</span></summary>
+    <div class="inner">
     <div class="inputs">
       <label>Input tokens / month (millions)<input id="inTok" type="number" min="0" step="1" value="30"></label>
       <label>Output tokens / month (millions)<input id="outTok" type="number" min="0" step="1" value="10"></label>
@@ -100,7 +107,8 @@
       </div>
     </div>
     <div class="bars" id="bars"></div>
-  </section>
+    </div>
+  </details>
 
   <p class="method"><b>Method.</b> Prices are list API rates in USD per 1M tokens, standard tier, short-context, as published on each lab's pricing page (as of <span id="asof"></span>). Blended price = (3 × input + output) ÷ 4. Gemini 4 rates are introductory and are scheduled to double. Capability is the Artificial Analysis Intelligence Index for each model's highest-effort variant. Caching, batch and long-context rates are excluded. Numbers change often — check the source links in the cards before you budget.</p>
 </div>
