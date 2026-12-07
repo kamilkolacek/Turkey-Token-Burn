@@ -2,7 +2,7 @@
 
 A Thanksgiving-themed interactive dashboard of frontier AI model costs.
 
-**Live:** https://kamilkolacek.github.io/turkey-token-burn/
+**Live:** https://kamilkolacek.github.io/Turkey-Token-Burn/
 
 - **Turkey size** = blended price per 1M tokens (3:1 input:output)
 - **Flight height** = Artificial Analysis Intelligence Index
